@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital SAT — Timer & Question Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/png" href="favicon.png">
+
+</head>
+<body>
+  <!-- Soft page border -->
+  <div class="page-frame"></div>
+
+  <!-- Draggable floating window -->
+  <div id="appWindow" class="window">
+    <div id="windowHeader" class="window-header">
+      <div class="title">Digital SAT — Practice Simulator</div>
+      <div class="controls">
+        <button id="minimizeBtn" class="ghost" title="Collapse">–</button>
+        <button id="resetBtn" class="ghost" title="Reset session">⟲</button>
+      </div>
+    </div>
+
+    <div id="windowBody" class="window-body">
+      <!-- START SCREEN -->
+      <section id="startScreen" class="screen">
+        <h1>Start a Session</h1>
+        <p class="subtitle">Quick, distraction-free timing & one-tap question tracking.</p>
+
+        <div class="card-grid">
+          <button class="choice" data-mode="full">Full Test</button>
+          <button class="choice" data-mode="rw">Reading Modules only</button>
+          <button class="choice" data-mode="math">Math Modules only</button>
+          <button class="choice outline" id="openCustom">Custom Timer</button>
+        </div>
+
+        <div class="options">
+          <label class="toggle">
+            <input type="checkbox" id="soundToggle" checked />
+            <span>Alarm sound on module end</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="persistToggle" checked />
+            <span>Resume if I refresh</span>
+          </label>
+        </div>
+
+        <!-- Custom Timer Sheet -->
+        <details id="customSheet" class="sheet">
+          <summary>Custom Timer Options</summary>
+          <div class="sheet-body">
+            <div class="form-row">
+              <label for="customMinutes">Minutes</label>
+              <input id="customMinutes" type="number" min="1" step="1" value="35" />
+            </div>
+            <div class="form-row">
+              <label for="customQuestions"># Questions</label>
+              <input id="customQuestions" type="number" min="1" step="1" value="22" />
+            </div>
+            <div>
+              <button id="startCustomBtn" class="primary">Start Custom</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="options" style="margin-top:12px">
+          <div class="form-row">
+            <label for="moduleCap">Question cap per module (Full/RW/Math)</label>
+            <input id="moduleCap" type="number" min="1" step="1" value="22" />
+          </div>
+        </div>
+
+        <p class="hint">Tip: Press <kbd>Space</kbd> or <kbd>Enter</kbd> for “Next Question”.</p>
+      </section>
+
+      <!-- LIVE SCREEN -->
+      <section id="liveScreen" class="screen hidden">
+        <div class="live-top">
+          <div class="pill" id="modulePill">Module 1 of 4</div>
+          <div class="pill" id="modePill">Mode: Full</div>
+        </div>
+
+        <div class="timer-box">
+          <div class="timer-wrap">
+            <div id="timerDisplay" class="timer">00:00</div>
+            <div id="timeUpNote" class="timeup hidden">Time is up — finish this question, then click “Next Question” to end.</div>
+          </div>
+          <div class="timer-controls">
+            <button id="pauseBtn" class="secondary">Pause</button>
+            <button id="resumeBtn" class="secondary hidden">Resume</button>
+            <button id="restartTimerBtn" class="ghost" title="Restart timer to full for this module">⟲ Timer</button>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-info">
+            <div>Question: <span id="questionNum">1</span></div>
+            <div>Module: <span id="moduleName">—</span></div>
+          </div>
+          <button id="nextQuestionBtn" class="next-question">Next Question</button>
+          <p class="hint">Adds +0.5s to compensate for the signal.</p>
+        </div>
+      </section>
+
+      <!-- SUMMARY SCREEN -->
+      <section id="summaryScreen" class="screen hidden">
+        <h2>Session Summary</h2>
+
+        <div class="summary-cards">
+          <div class="card">
+            <div class="card-label">Mode</div>
+            <div id="sumMode" class="card-value">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Started</div>
+            <div id="sumStarted" class="card-value">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Total Questions</div>
+            <div id="sumCount" class="card-value">0</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Tracked Time</div>
+            <div id="sumTime" class="card-value">00:00</div>
+          </div>
+        </div>
+
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Module</th>
+                <th>Q</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="slow-list" style="margin-top:10px">
+          <h3>Questions &gt; 1:30</h3>
+          <ul id="slowList"></ul>
+        </div>
+
+        <div class="summary-actions">
+          <button id="restartSessionBtn">Start New Session</button>
+          <button id="exportJsonBtn">Export JSON</button>
+          <a id="downloadLink" class="hidden" download="sat-session.json">Download</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
